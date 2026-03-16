@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -81,20 +82,23 @@ fun CalculadoraIMCScreen(modifier: Modifier = Modifier) {
         mutableStateOf("")
     }
 
-    var result by remember {
-        mutableStateOf("0.0")
+    var result: Double by remember {
+        mutableStateOf(0.0)
     }
-    var classificacao = ""
 
-    var background = when {
-        classificacao == "Abaixo do peso" -> Color(134, 246, 0, 234)
-        classificacao == "Peso ideal" -> Color(68, 169, 41, 234)
-        classificacao == "Levemente acima do peso" -> Color(43, 77, 3, 234)
-        classificacao == "Obesidade grau I" -> Color (255, 137, 3, 234)
-        classificacao=="Obesidade grau II" -> Color (220, 110, 36, 234)
-        classificacao == "Obesidade grau III" -> Color(255, 0, 51, 234)
-        else -> Color(68, 169, 41, 234)
+    var imc by remember {
+        mutableStateOf(0.0)
     }
+
+//    var corCategoria = when {
+//        classificacao == "Abaixo do peso" -> Color(134, 246, 0, 234)
+//        classificacao == "Peso ideal" -> Color(68, 169, 41, 234)
+//        classificacao == "Levemente acima do peso" -> Color(43, 77, 3, 234)
+//        classificacao == "Obesidade grau I" -> Color (255, 137, 3, 234)
+//        classificacao=="Obesidade grau II" -> Color (220, 110, 36, 234)
+//        classificacao == "Obesidade grau III" -> Color(255, 0, 51, 234)
+//        else -> Color(68, 169, 41, 234)
+//    }
 
 
 
@@ -184,19 +188,7 @@ fun CalculadoraIMCScreen(modifier: Modifier = Modifier) {
 
                     Button(
                         onClick = {
-                            if(altura.toDouble() > 3) {
-                                var altura_tratada = altura.toDouble()
-
-                                altura = "${altura_tratada/100.0}"
-                            }
-
-                            var returnfuncao = CalcularImc(altura.toDouble(), peso.toDouble())
-
-                            classificacao = returnfuncao[1]
-
-                            result = ""
-
-                            result = returnfuncao[0]
+                           result = calcularImc(altura.toDouble(), peso.toDouble())
 
                         },
                         colors = ButtonDefaults.buttonColors(colorResource(R.color.cor_app)),
@@ -212,7 +204,7 @@ fun CalculadoraIMCScreen(modifier: Modifier = Modifier) {
             //      -- result
 
             Card (
-                colors = CardDefaults.cardColors(background),
+                colors = CardDefaults.cardColors(containerColor = definirCorCategoria(result)),
                 elevation = CardDefaults.cardElevation(4.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -220,8 +212,9 @@ fun CalculadoraIMCScreen(modifier: Modifier = Modifier) {
                     .padding(horizontal = 30.dp)
                 ,
             ) {
-                Box( modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = "${result}", fontSize = 22.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                Row( modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = "%.1f".format(result), fontSize = 22.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(text = definirCategoria(result), fontSize = 22.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -230,22 +223,21 @@ fun CalculadoraIMCScreen(modifier: Modifier = Modifier) {
     }
 }
 
-
-fun CalcularImc(altura: Double, peso: Double): Array<String>{
-
-    var imc: Double = peso/(altura*altura)
-
-    var classificacao: String = ""
-
-    when (imc) {
-        in 0.0 .. 18.5 -> classificacao = "Abaixo do peso"
-        in 18.6 .. 24.9 -> classificacao = "Peso ideal"
-        in 25.0 .. 29.9 -> classificacao = "Levemente acima do peso"
-        in 30.0 .. 34.99 -> classificacao = "Obesidade grau I"
-        in 35.0 .. 39.99 -> classificacao = "Obesidade grau II"
-        else -> classificacao = "Obesidade grau III"
-    }
-170
-    return arrayOf("${String.format("%.2f",imc)} $classificacao", classificacao)
-
-}
+//fun CalcularImc(altura: Double, peso: Double): Array<String>{
+//
+//    var imc: Double = peso/(altura*altura)
+//
+//    var classificacao: String = ""
+//
+//    when (imc) {
+//        in 0.0 .. 18.5 -> classificacao = "Abaixo do peso"
+//        in 18.6 .. 24.9 -> classificacao = "Peso ideal"
+//        in 25.0 .. 29.9 -> classificacao = "Levemente acima do peso"
+//        in 30.0 .. 34.99 -> classificacao = "Obesidade grau I"
+//        in 35.0 .. 39.99 -> classificacao = "Obesidade grau II"
+//        else -> classificacao = "Obesidade grau III"
+//    }
+//    170
+//    return arrayOf("${String.format("%.2f",imc)} $classificacao", classificacao)
+//
+//}
